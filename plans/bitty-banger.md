@@ -40,4 +40,12 @@ Read this plan and complete only the `banger` card. Write the failing test first
 
 ## Evidence
 
-(Filled by the worker in the card commit.)
+Card `banger`, commit `feat: recognize Bitty image support`. Change: `app_images_available` keeps the tmux refusal first, returns true for `KITTY_WINDOW_ID`, then treats `BITTY_GRAPHICS=1` as the last case. New file `app/tui/main_tests.blood` has 5 tests.
+
+- Red: `env -u DISPLAY blood test banger` exit 1. `BITTY_GRAPHICS=1 outside tmux enables image support` failed at `app/tui/main_tests.blood:9`; the other four banger tests passed.
+- Green: `env -u DISPLAY blood test app/tui/main_tests.blood` exit 0 with `picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0`.
+- `env -u DISPLAY blood test banger` exit 2 with `picked=167 executed=112 passed=167 failed=0 skipped=0 refused=1 cached=55`. The `refused ui.app.guide.main` ffi error and exit 2 are pre-existing: the same command on stashed HEAD gives exit 2 with `picked=162 passed=162 failed=0 refused=1`. Failure count did not increase.
+- `blood check core app/tui app/gui` exit 0 (`ok: check`).
+- `blood lint app/tui/main_tests.blood` exit 0 (`ok: 0 lint findings`).
+- `blood build banger.main --release -o /tmp/opencode/banger-release` exit 0 (`ok: built banger.main`), binary 3,593,664 bytes.
+- Deviation from the baseline note: root `blood check` and root `blood lint` exit 1 in this checkout for pre-existing reasons (`ui.app.guide.main` ffi refusal; `lint[needless_clone]` advice on untouched `app/tui/main.blood` lines 61, 66, 255, 636). Both also exit 1 with the card stashed, so the card neither causes nor can fix them without leaving its owned files.

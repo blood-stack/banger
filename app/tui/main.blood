@@ -33,10 +33,11 @@ fn app_editor() -> str needs { std.sys.Env } {
     "vi"
 }
 
-/// Kitty is the only terminal that is sent image bytes; tmux drops them, so text shows instead.
+/// Kitty and Bitty are sent image bytes; tmux drops them, so text shows instead.
 fn app_images_available() -> bool needs { std.sys.Env } {
     if !app_env("TMUX", "").is_empty() { return false }
-    !app_env("KITTY_WINDOW_ID", "").is_empty()
+    if !app_env("KITTY_WINDOW_ID", "").is_empty() { return true }
+    app_env("BITTY_GRAPHICS", "") == "1"
 }
 
 /// A small text file, or nothing when it cannot be read.

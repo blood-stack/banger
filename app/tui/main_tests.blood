@@ -1,0 +1,46 @@
+namespace banger
+
+// app_images_available is a pure read of the environment: Kitty and Bitty
+// advertise the Kitty graphics protocol; tmux always drops image bytes.
+
+test "BITTY_GRAPHICS=1 outside tmux enables image support" {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("BITTY_GRAPHICS", "1")
+        assert app_images_available()
+    }
+}
+
+test "KITTY_WINDOW_ID outside tmux still enables image support" {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("KITTY_WINDOW_ID", "1")
+        assert app_images_available()
+    }
+}
+
+test "TMUX disables image support even with both variables set" {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("TMUX", "/tmp/tmux-1000/default,123,0")
+        std.sys.Env.Test.set("KITTY_WINDOW_ID", "1")
+        std.sys.Env.Test.set("BITTY_GRAPHICS", "1")
+        assert !app_images_available()
+    }
+}
+
+test "unset variables disable image support" {
+    provide { std.sys.Env.Test } {
+        assert !app_images_available()
+    }
+}
+
+test "BITTY_GRAPHICS values other than 1 do not count" {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("BITTY_GRAPHICS", "")
+        assert !app_images_available()
+        std.sys.Env.Test.set("BITTY_GRAPHICS", "0")
+        assert !app_images_available()
+        std.sys.Env.Test.set("BITTY_GRAPHICS", "yes")
+        assert !app_images_available()
+        std.sys.Env.Test.unset("BITTY_GRAPHICS")
+        assert !app_images_available()
+    }
+}
