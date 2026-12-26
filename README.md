@@ -103,7 +103,9 @@ scripts/install
 The second clone fetches the Blood packages the build uses. `scripts/install` builds both
 programs and copies them to `~/.local/bin`, with a desktop file in
 `~/.local/share/applications`. It never uses `sudo`. It does not touch
-your shell aliases, your ranger config, or your window manager config.
+your shell aliases, your ranger config, or your window manager config. Run it from any
+directory: it builds from this checkout and, when the installed Blood is newer than the
+workspace pin, uses the pinned toolchain unless `BLOOD_TOOLCHAIN` is already set.
 
 - `--prefix DIR` installs somewhere else, for example `--prefix /tmp/try`.
 - `--dry-run` prints what it would do, without building or writing.
