@@ -1,9 +1,10 @@
 # [b]anger
 
-![banger in kitty: the parent folder, three pictures, and a preview of the selected one](assets/image-preview.png)
-
 **A [ranger](https://github.com/ranger/ranger) rewrite in
-[Blood](https://github.com/anomalyco/blood).**
+[Blood](https://github.com/anomalyco/blood): the same keys and `rc.conf`, three terminal
+columns, and a window with a photo grid.**
+
+![banger in kitty: the parent folder, three pictures, and a preview of the selected one](assets/image-preview.png)
 
 banger is for people who already move through folders with ranger's keys and want a native
 program that reads the same `rc.conf`. It keeps the three columns and your own binds in the
@@ -15,17 +16,17 @@ command returns a list of effects instead of touching the disk, so the risky par
 manager (deleting, renaming, permissions, strange file names) are tested without risking a
 real file. The core and both interfaces have over 780 tests.
 
+The name is **ranger** with its first letter swapped for the **b** of Blood: `[b]anger`. The
+command is `banger`. This is a separate project, not made or endorsed by the ranger team. It
+shares no code with ranger: its behavior was taken from the manual and from watching ranger
+run.
+
 > **Status: work in progress.** Both programs run: moving, opening, copying, renaming,
 > deleting, tabs, marks, bookmarks, searching, tagging, bulk rename, the help pager, and code
 > and image previews. `banger-gui` adds the list and photo grid. Keys are still being
 > audited against ranger's live key table.
 
 ![The banger window: a grid with file icons and a folder tile made of its own photos](assets/window-grid.png)
-
-The name is **ranger** with its first letter swapped for the **b** of Blood: `[b]anger`. The
-command is `banger`. This is a separate project, not made or endorsed by the ranger team. It
-shares no code with ranger: its behavior was taken from the manual and from watching ranger
-run.
 
 [Tech stack](#tech-stack-and-why-chosen) · [Benchmarks](#benchmarks) ·
 [How it fits together](#how-it-fits-together) · [Install](#install) · [First run](#first-run) ·
@@ -92,6 +93,11 @@ written down in [docs/ranger-behavior.md](docs/ranger-behavior.md), and the buil
 You need Blood 0.0.22 on your `PATH`, and Clang 19 or later to build with.
 The build uses this repo's own `scripts/cc`; set `BANGER_CLANG` to pick a
 different Clang.
+
+The terminal program builds with those two alone. The window also needs Blood's
+`ui` native stack: `wgpu-native` v29 (in `~/.local/share/wgpu-native` unless
+`WGPU_NATIVE` points elsewhere), a Vulkan driver, and the Wayland/X11,
+xkbcommon, FreeType, HarfBuzz and Fontconfig development packages.
 
 ```sh
 git clone https://github.com/Kevin-Mok/banger.git
