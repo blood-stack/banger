@@ -255,17 +255,17 @@ fn app_images_cycle(mut a: App, images: AppImages, mut r: ui.app.Runner<ui.app.M
 /// One decode worker. It waits for paths, decodes them, and returns after `close`.
 fn app_decode_work(move q: AppImages) needs { std.sys.Fs, std.sys.Process, std.tasks.Tasks } {
     defer app_images_release(move q)
-    let idle = 0u64
     loop {
         if app_images_closed(q) { break }
+        // Check every turn, including between decodes: a file that lands now shows in about 10 ms,
+        // not the old half-second and never while a decode was running.
+        app_images_check(q)
         match app_images_pop(q) {
             .Some(path) => {
                 let img = app_decode_file(path.clone(), APP_EDGE)
                 app_images_store(q, path.clone(), move img)
             }
             .None => {
-                idle += 1u64
-                if idle % 50u64 == 0u64 { app_images_check(q) }
                 try { std.tasks.sleep(std.time.millis(10))? } catch { std.tasks.Cancelled {} => break }
             }
         }
