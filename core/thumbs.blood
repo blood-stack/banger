@@ -385,12 +385,13 @@ priv fn thumb_write_atomic(path: str, png: [u8]) needs { std.sys.Fs } fails { Th
     try { std.sys.AtomicFile.commit(move f)? } catch { std.sys.IoError { kind, .. } => fail .Io { why: std.sys.IoKind.message(kind) } }
 }
 
-/// Which external tool reads `abs`, by its extension: `heic`, `pdf`, `video`, or empty for
+/// Which external tool reads `abs`, by its extension: `heic`, `pdf`, `video`, `svg`, or empty for
 /// formats Blood `image` decodes itself.
 priv fn thumb_tool_kind(abs: str) -> str {
     let e = thumb_ext(abs)
     if e == "heic" || e == "heif" { return "heic" }
     if e == "pdf" { return "pdf" }
+    if e == "svg" { return "svg" }
     if thumb_video_ext(e) { return "video" }
     ""
 }
@@ -428,11 +429,15 @@ priv fn thumb_tool_image(abs: str, tool: str, dir: str) -> image.Image needs { s
     let _ = std.sys.Fs.remove_tree(tmp) ?? ()
     try { std.sys.Fs.create_dir_mode(tmp, 448)? } catch { std.sys.IoError { kind, .. } => fail .Io { why: std.sys.IoKind.message(kind) } }
     defer std.sys.Fs.remove_tree(tmp) ?? ()
-    let out = if tool == "pdf" { "${tmp}/p" } else if tool == "heic" { "${tmp}/h.png" } else { "${tmp}/f.png" }
+    let out = if tool == "pdf" { "${tmp}/p" } else if tool == "heic" { "${tmp}/h.png" } else if tool == "svg" { "${tmp}/s.png" } else { "${tmp}/f.png" }
     if tool == "heic" {
         thumb_run("heif-convert", [thumb_arg(abs), thumb_arg(out)])?
     } else if tool == "pdf" {
         thumb_run("pdftoppm", ["-png", "-singlefile", "-scale-to", "1024", thumb_arg(abs), thumb_arg(out)])?
+    } else if tool == "svg" {
+        // A vector at its own size is often tiny, so rasterize it at 4x before capping it at the
+        // largest tier. `>` keeps a small drawing small instead of blurring it up.
+        thumb_run("convert", ["-background", "none", "-density", "384", thumb_arg(abs), "-resize", "1024x1024>", thumb_arg(out)])?
     } else {
         thumb_video_frame(abs, out)?
     }

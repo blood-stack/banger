@@ -62,6 +62,7 @@ No Blood file manager turned up in a GitHub search.
 | PNG | Kitty reads the file by path. Nothing is decoded in `banger` |
 | JPEG, WebP, GIF, BMP | Shared thumbnail cache if fresh, otherwise decode with Blood `image`, turn upright, cache |
 | HEIC, video, PDF | `heif-convert`, `ffmpeg` (halfway frame), `pdftoppm` page 1, into the cache |
+| SVG | `convert` (ImageMagick) at 4x, then the cache; the raster is also what the terminal reads |
 | JSON | `bjq -C .` up to 2 MiB, otherwise `bbat` |
 | Markdown | `bmd --width COLUMNS` |
 | Other code | `bbat -pp --color=always -r 1:ROWS`; languages it lacks use `bat --color=always --style=plain --paging=never` |

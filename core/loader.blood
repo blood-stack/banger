@@ -107,8 +107,9 @@ priv fn loader_video_ext(e: str) -> bool {
 }
 
 /// Formats the shared thumbnail cache decodes, plus the ones an external tool converts.
+/// `svg` needs a renderer before Blood `image` can read it, so it goes through the tools too.
 priv fn loader_tool_ext(e: str) -> bool {
-    e == "jpg" || e == "jpeg" || e == "webp" || e == "gif" || e == "bmp" || e == "heic" || e == "heif" || e == "pdf" || loader_video_ext(e)
+    e == "jpg" || e == "jpeg" || e == "webp" || e == "gif" || e == "bmp" || e == "heic" || e == "heif" || e == "svg" || e == "pdf" || loader_video_ext(e)
 }
 
 /// True for the archive names the card lists, compressed tar included.

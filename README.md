@@ -188,6 +188,7 @@ None of these are required. Each one adds one kind of preview or one action:
 | `ffmpeg` | video previews, from one frame |
 | `pdftoppm` | PDF previews, first page |
 | `heif-convert` | HEIC photo previews |
+| `convert` (ImageMagick) | SVG previews, rendered to a cached PNG |
 | `bsdtar` | archive listings, packing and unpacking |
 | `xclip` or `xsel` | copying names and paths to the clipboard |
 

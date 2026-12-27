@@ -194,6 +194,11 @@ layer thumb_refuse: std.sys.Process {
     fn exit(code: u8) {}
 }
 
+/// A 40 x 30 SVG with one red rectangle, so the renderer's output has a known size and colour.
+fn thumb_svg() -> Vec<u8> {
+    std.bytes.of_str("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"30\"><rect width=\"40\" height=\"30\" fill=\"#ff0000\"/></svg>")
+}
+
 /// Makes `link` a symbolic link to `target`.
 fn thumb_link(target: str, link: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
     let c = std.sys.command("ln")
@@ -403,6 +408,22 @@ test "a PDF becomes a thumbnail from its first page" {
         let out = make_thumb(t.join("cache")?, pdf, 256)?
         let thumb = image.decode(std.sys.Fs.read(out)?, image.Caps.default())?
         assert thumb.w > 0 && thumb.h > 0 && thumb.w <= 256 && thumb.h <= 256
+    }
+}
+
+test "an SVG becomes a thumbnail" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.with_prefix("thumb-svg")?
+        defer t.close() ?? ()
+        let src = t.join("logo.svg")?
+        std.sys.Fs.write_atomic(src, thumb_svg())?
+        if !thumb_made("convert", ["--version"]) {
+            thumb_note("skip: the SVG renderer could not be run\n")
+            return
+        }
+        let out = make_thumb(t.join("cache")?, src, 256)?
+        let thumb = image.decode(std.sys.Fs.read(out)?, image.Caps.default())?
+        assert thumb.w == 160 && thumb.h == 120
     }
 }
 
